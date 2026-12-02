@@ -6,6 +6,13 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [`research-lit`](research-lit/) | ARIS 多来源文献调研、论文核验与综述 |
+| [`arxiv`](arxiv/) | arXiv 论文检索与按需下载 |
+| [`semantic-scholar`](semantic-scholar/) | Semantic Scholar 元数据、会议期刊论文检索 |
+| [`openalex`](openalex/) | OpenAlex 学术检索与开放引用元数据 |
+| [`citation-audit`](citation-audit/) | 引用真实性、元数据与上下文支持核查 |
+| [`citation-crosscheck`](citation-crosscheck/) | 双盲重建参考文献信息并机械比对字段 |
+| [`research-wiki`](research-wiki/) | 论文、研究想法与证据关系的持续知识库 |
 | [`assist-code-reading`](assist-code-reading/) | 从代码入口追踪训练与推理链路，生成中文代码阅读材料 |
 | [`feishu-vln-project-summary`](feishu-vln-project-summary/) | 从飞书 Wiki 整理 VLN 项目经历和简历素材 |
 | [`frontend-design`](frontend-design/) | 前端视觉设计指导，来自 [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design)，保留原始许可 |
@@ -40,3 +47,7 @@ $sop-documentation
 ```
 
 新增或修改 skill 后，先运行 `quick_validate.py`，再提交并推送。
+
+## ARIS 文献调研技能依赖
+
+以上 7 个 ARIS 技能来自 [Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep)，固定于 `ae2e4ae49d12ed8cce01f4927c43c7ade97271df`，各目录保留 MIT 许可及 `UPSTREAM.md`。安装时同时复制 [`aris-research-support`](aris-research-support/) 和 [`shared-references`](shared-references/) 到技能目录旁；具体 helper 路径解析见各 `SKILL.md`。已做 Codex frontmatter 适配，不更改现有 `~/.aris/repo` 指针。API 及独立审查后端的可用性取决于当前环境。
