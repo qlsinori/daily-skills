@@ -11,7 +11,7 @@ Build an evidence-based work report from the user's Codex, Cursor, and Claude Co
 
 For this user's reports, use concise academic project language: clear research objects, methods, and verified results, without obscure vocabulary, internal jargon, colloquial titles, or defensive qualifications. Read [references/report-style.md](references/report-style.md) for the preferred format, examples, and revision checks.
 
-When updating an existing report, inspect the preceding completed report in the destination first. Inherit its date container, heading levels, numbering, bold emphasis, paragraph/list structure, and placement of images and open issues. Explicit user corrections take precedence over the template and generic defaults. Keep accepted exclusions, section order, emphasis, and length constraints through later revisions.
+When updating an existing report, inspect the preceding completed report in the destination first. Inherit its date container, heading levels, numbering, bold emphasis, paragraph/list structure, and placement of images and open issues. Explicit user corrections and a leadership template the user asks to adopt take precedence over the old template and generic defaults. The currently adopted structure is item → progress → supporting detail: start each item with its actual status and verified milestone or quantitative result, then explain methods and evidence. Do not force a table or invent completion percentages. Keep accepted exclusions, section order, emphasis, and length constraints through later revisions.
 
 The user requests timely skill updates during report iteration. After each batch of corrections, update the reusable report guidance in the same turn, compare the revision with both the prior draft and reference format, and verify the written result. Preserve task-specific facts and decisions in the working evidence ledger rather than turning them into permanent rules. Synchronize relevant skill edits to `https://github.com/qlsinori/daily-skills` under the user's standing Git instructions; do not describe an unpushed change as synchronized.
 
@@ -144,7 +144,7 @@ For each main item, consider these four questions as drafting checks; do not exp
 3. What made it difficult.
 4. How it was handled and what result was verified.
 
-Draft around **research/problem objective → method or implementation → verified result**. Fold significance or difficulty into a short background sentence only when useful. Do not mechanically expand all four points into separate paragraphs. Avoid leading with a release number, commit hash, or raw test count.
+Draft around **work item → progress/status and key result → method and supporting evidence**. Fold significance or difficulty into a short background sentence only when useful. Do not mechanically expand all four points into separate paragraphs. Avoid leading with a release number, commit hash, or raw test count.
 
 When the history contains several independent fixes or improvements under one feature, add a list after the main paragraph instead of packing them into a semicolon-separated sentence. Use `已完成：`, `已修复：`, or `已补齐：` only when they fit the reference format. When prior reports place bullets directly below the background paragraph, preserve that structure.
 
@@ -165,7 +165,7 @@ Every list item must be one complete sentence, not a noun phrase or terse label.
 
 Only list work supported by the source sessions. Combine closely related fixes on one sentence when that improves readability, and do not turn every command, test case, or intermediate attempt into a separate item. Avoid generic agent narration such as “完成了相关工作”“进行了全面排查” unless the sentence states the concrete problem, action, and result.
 
-Use restrained inline bold emphasis inside the main prose to surface the key problem, the key action, and the verified result, for example: **数采预检早于定位启动** and **数采文件和地图包下载接口均验证成功**. Do not bold the whole paragraph, every technical term, or every sentence. Match the destination's heading emphasis; bold the complete numbered title when prior reports do so. When used, keep the labels `已完成：`, `已修复：`, and `已补齐：` plain, with selective bold emphasis inside the following list items. Group independent technical problems into a concise list matching the reference rather than forcing extra labels.
+Use restrained inline bold emphasis inside the main prose to surface the key problem, the key action, and the verified result, for example: **数采预检早于定位启动** and **数采文件和地图包下载接口均验证成功**. Do not bold long paragraphs, every technical term, or every sentence; the leadership template may use bold for one short progress paragraph. Match the destination's heading emphasis; bold the complete numbered title when prior reports do so. When used, keep the labels `已完成：`, `已修复：`, and `已补齐：` plain, with selective bold emphasis inside the following list items. Group independent technical problems into a concise list matching the reference rather than forcing extra labels.
 
 Keep distinct technical themes separate, but combine small follow-up fixes under their parent feature. Distinguish facts extracted from history from reasonable plans or recommendations. Never invent test findings, failure modes, metrics, or business impact.
 
