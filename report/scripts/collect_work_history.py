@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect a date-bounded, deduplicated digest of Codex and Cursor work."""
+"""Collect a date-bounded, deduplicated digest of Codex, Cursor, and Claude Code work."""
 
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ class Message:
     role: str
     phase: str
     text: str
+    model: str = ""
+    source_label: str = ""
 
 
 @dataclass
@@ -47,7 +49,7 @@ class Session:
 
     @property
     def user_messages(self) -> list[Message]:
-        return [message for message in self.messages if message.role == "user"]
+        return [message for message in self.messages if message.role == "user" and message.phase not in {"claude_context", "claude_event"}]
 
     @property
     def final_messages(self) -> list[Message]:
@@ -70,6 +72,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--index", default=str(Path.home() / ".codex" / "session_index.jsonl")
     )
+    parser.add_argument("--include-claude", action="store_true",
+                        help="Include local and requested SSH Claude Code transcripts.")
+    parser.add_argument("--claude-root", action="append", default=[],
+                        help="Claude Code projects root; repeat for custom CLAUDE_CONFIG_DIR/projects.")
+    parser.add_argument("--remote-claude-root", action="append", default=["~/.claude/projects"])
     parser.add_argument("--session-id", action="append", default=[])
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--detail", choices=("digest", "full"), default="digest")
@@ -187,6 +194,7 @@ def read_session(
         handle = path.open(encoding="utf-8")
     except OSError:
         return None
+    current_model = ""
     with handle:
         for line in handle:
             try:
@@ -199,13 +207,16 @@ def read_session(
                 session.cwd = str(payload.get("cwd") or session.cwd)
                 continue
             if item.get("type") == "turn_context" and isinstance(payload, dict):
-                model = payload.get("model") or payload.get("model_provider")
+                model = payload.get("model")
+                current_model = model if isinstance(model, str) else ""
                 if isinstance(model, str) and model and model not in session.models:
                     session.models.append(model)
                 continue
             if item.get("type") != "response_item" or not isinstance(payload, dict):
                 continue
             if payload.get("type") != "message":
+                continue
+            if payload.get("phase") == "analysis":
                 continue
             role = payload.get("role")
             if role not in {"user", "assistant"}:
@@ -225,6 +236,8 @@ def read_session(
                     role=role,
                     phase=str(payload.get("phase") or ""),
                     text=text_value,
+                    model=current_model if role == "assistant" else "",
+                    source_label="Codex·本地",
                 )
             )
     if not session.messages:
@@ -595,6 +608,13 @@ def shared_prefix_length(left: list[str], right: list[str]) -> int:
 def transcripts_overlap(left: Session, right: Session) -> bool:
     if left.source == right.source and left.session_id == right.session_id:
         return True
+    if left.source == right.source == "claude":
+        # A fork may share only one human prompt but many original UUID-dated
+        # assistant messages. Require actual copied evidence, not just a topic.
+        def evidence(s):
+            return {(m.timestamp, m.text) for m in s.messages
+                    if m.role == "assistant" and len(m.text) >= 100}
+        return len(evidence(left) & evidence(right)) >= 3
     left_requests = user_sequence(left)
     right_requests = user_sequence(right)
     if left_requests == right_requests:
@@ -629,6 +649,7 @@ def merge_sessions(left: Session, right: Session) -> Session:
         secondary.session_id,
         *secondary.duplicates,
     ]
+    canonical.models = list(dict.fromkeys([*canonical.models, *secondary.models]))
     canonical.messages = merged_messages
     canonical.duplicates = list(dict.fromkeys(merged_ids))
     canonical.source_labels = list(
@@ -667,7 +688,7 @@ def select_messages(messages: list[Message], detail: str, role: str) -> list[Mes
         return messages
     limit = 1600 if role == "user" else 4000
     return [
-        Message(item.timestamp, item.role, item.phase, shorten(item.text, limit))
+        Message(item.timestamp, item.role, item.phase, shorten(item.text, limit), item.model, item.source_label)
         for item in messages
     ]
 
@@ -676,7 +697,7 @@ def render_markdown(
     sessions: list[Session], removed: int, args: argparse.Namespace
 ) -> str:
     lines = [
-        "# Codex work-history extract",
+        "# Work-history extract",
         "",
         f"- Date range: `{args.start.isoformat()}` through `{args.end.isoformat()}`",
         f"- Timezone: `{args.timezone}`",
@@ -710,14 +731,19 @@ def render_markdown(
             )
         lines.extend(["", "### User requests or reported work", ""])
         for item in select_messages(session.user_messages, args.detail, "user"):
-            lines.append(f"- `{item.timestamp.isoformat(timespec='seconds')}` {item.text}")
+            lines.append(f"- `{item.timestamp.isoformat(timespec='seconds')}` [{item.model or '模型未核实'}] {item.text}")
         lines.extend(["", "### Recorded final outcomes", ""])
         finals = select_messages(session.final_messages, args.detail, "assistant")
         if finals:
             for item in finals:
-                lines.append(f"- `{item.timestamp.isoformat(timespec='seconds')}` {item.text}")
+                lines.append(f"- `{item.timestamp.isoformat(timespec='seconds')}` [{item.model or '模型未核实'}] {item.text}")
         else:
             lines.append("- No final outcome recorded in this date range.")
+        progress = [item for item in session.messages if item.role == "assistant" and item not in session.final_messages]
+        if progress:
+            lines.extend(["", "### Assistant progress (verify completion in context)", ""])
+            for item in select_messages(progress, args.detail, "assistant"):
+                lines.append(f"- `{item.timestamp.isoformat(timespec='seconds')}` [{item.model or '模型未核实'}] {item.text}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -729,6 +755,10 @@ def render_json(
         return {
             "timestamp": item.timestamp.isoformat(timespec="seconds"),
             "text": item.text,
+            "role": item.role,
+            "phase": item.phase,
+            "model": item.model,
+            "source_label": item.source_label,
         }
 
     payload = {
@@ -753,10 +783,16 @@ def render_json(
                 "cwd": session.cwd,
                 "duplicate_ids": session.duplicates,
                 "user_requests_or_reports": [encode_message(item) for item in users],
+                "messages": [encode_message(item) for item in select_messages(session.messages, args.detail, "assistant")],
+                "models": session.models,
                 "recorded_final_outcomes": [encode_message(item) for item in finals],
             }
         )
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+sys.modules.setdefault("collect_work_history", sys.modules[__name__])
+from collect_claude_history import read_claude_file, collect_remote_claude
 
 
 def main() -> int:
@@ -772,9 +808,6 @@ def main() -> int:
     start_at = datetime.combine(args.start, time.min, local_zone)
     end_at = datetime.combine(args.end, time.max, local_zone)
     root = Path(args.sessions_root).expanduser()
-    if not root.is_dir():
-        print(f"error: sessions directory not found: {root}", file=sys.stderr)
-        return 2
     titles = read_titles(Path(args.index).expanduser())
     filters = tuple(args.session_id)
     sessions: list[Session] = []
@@ -807,6 +840,26 @@ def main() -> int:
             )
             sessions.extend(remote_sessions)
             collection_warnings.extend(remote_warnings)
+    if not root.is_dir():
+        collection_warnings.append(f"Codex root unavailable: {root}")
+    if args.include_claude:
+        claude_roots = [Path(item).expanduser() for item in args.claude_root] or [Path.home() / ".claude/projects"]
+        for claude_root in claude_roots:
+            if not claude_root.is_dir():
+                collection_warnings.append(f"Claude Code root unavailable: {claude_root}")
+                continue
+            for path in sorted(claude_root.rglob("*.jsonl")):
+                session = read_claude_file(path, "本地", start_at, end_at)
+                if session:
+                    sessions.append(session)
+        hosts = list(args.remote_host)
+        if args.all_ssh_hosts:
+            hosts.extend(configured_ssh_hosts(Path(args.ssh_config).expanduser()))
+        remote, warnings = collect_remote_claude(list(dict.fromkeys(hosts)), Path(args.ssh_config).expanduser(), args.remote_claude_root, start_at, end_at)
+        sessions.extend(remote)
+        collection_warnings.extend(warnings)
+    if filters:
+        sessions = [s for s in sessions if any(value in s.session_id or any(value in p for p in s.evidence_paths) for value in filters)]
     args.collection_warnings = collection_warnings
     sessions, removed = deduplicate(sessions)
     content = (

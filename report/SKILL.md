@@ -1,15 +1,16 @@
 ---
 name: report
-description: Summarize work completed during a recent date range by reading matching local Codex and Cursor transcripts and relevant records on configured SSH servers, not only the current conversation. Use when the user invokes /report or $report, asks for a daily, multi-day, weekly, monthly, or custom-range work report, or wants recent Codex-assisted work consolidated with duplicate sessions removed and organized by importance, difficulty, actions, and outcomes.
+description: Summarize work completed during a recent date range by reading matching local Codex, Cursor, and Claude Code transcripts and relevant records on configured SSH servers, not only the current conversation. Use when the user invokes /report or $report, asks for a daily, multi-day, weekly, monthly, or custom-range work report, or wants recent Codex-assisted work consolidated with duplicate sessions removed and organized by importance, difficulty, actions, and outcomes.
 ---
 
 # Work Report
 
-Build an evidence-based work report from the user's local Codex session history. Keep all discovery read-only.
+Build an evidence-based work report from the user's Codex, Cursor, and Claude Code session history. Keep all discovery read-only.
 
 ## Resolve the reporting period
 
 - Use explicit start and end dates when provided.
+- Interpret “上周” as the previous complete Monday–Sunday week in the user's timezone.
 - Interpret “本周” as Monday through today in the user's local timezone.
 - Interpret “最近 N 天” as N calendar dates including today.
 - Default to the latest 7 calendar dates when no period is provided, and state that assumption.
@@ -17,7 +18,7 @@ Build an evidence-based work report from the user's local Codex session history.
 
 ## Collect the complete history
 
-Run `scripts/collect_work_history.py` from this skill directory with the resolved dates and timezone. Start with the digest Markdown format. The default report invocation also enables the Cursor collector:
+Run `scripts/collect_work_history.py` from this skill directory with the resolved dates and timezone. Start with the digest Markdown format. The default report invocation also enables the Cursor and Claude Code collectors:
 
 ```bash
 python3 <skill-directory>/scripts/collect_work_history.py \
@@ -25,6 +26,8 @@ python3 <skill-directory>/scripts/collect_work_history.py \
   --end YYYY-MM-DD \
   --timezone Area/City \
   --include-cursor \
+  --include-claude \
+  --claude-root ~/.claude/projects \
   --cursor-root ~/.cursor/projects \
   --all-ssh-hosts \
   --ssh-config ~/.ssh/config \
@@ -36,18 +39,29 @@ The script reads the local Codex index and sessions, local Cursor agent transcri
 
 The remote scan is read-only and uses non-interactive SSH with a short connection timeout. Every inaccessible host is listed as an access limitation rather than treated as evidence. SSH aliases pointing to the same server may produce mirrored records; merge those records with the normal duplicate-session pass. “All servers” means all concrete hosts visible in the selected SSH config, not arbitrary network discovery.
 
+## Claude Code collection and attribution
+
+The collector reads local `~/.claude/projects/**/*.jsonl` and, with the SSH options above, `~/.claude/projects/**/*.jsonl` on each configured host. Add `--claude-root` or `--remote-claude-root` for known custom `CLAUDE_CONFIG_DIR/projects` locations. Include all date-matching Claude project sessions; do not restrict Claude collection to semantic-map keywords, which would omit research and other project work.
+
+Use each record's explicit `timestamp` converted to the reporting timezone. File modification times, dates quoted in prose, and compaction timestamps do not establish when copied work happened. Read user/assistant text only; ignore thinking, tool payloads, API-request logs, credentials, settings, shell snapshots, and file-history. Inspect tool results only when a specific material claim requires corroboration, without exposing secrets. Compaction/meta summaries are context, not new completion evidence. Preserve subagent branches separately in the evidence ledger and merge their contributions into their parent work item without double counting.
+
+Retain `sessionId`, transcript path, `cwd`, message timestamps, and assistant `message.model` per outcome. A recorded model identifier is not proof of the underlying provider when a proxy rewrites models; disclose unverified routing. Do not infer Claude models merely from Claude Code. The collector retains every dated assistant text, since streaming records can have no final stop marker; distinguish plans/progress from completed results by reading the context. JSON `messages` includes progress and per-message models; the Markdown digest includes progress as well as final outcomes.
+
+Label each contribution `Claude Code·本地（<recorded model>）` or `Claude Code·<host>（<recorded model>）`, separate from its deployment target. Deduplicate mirrored session IDs, repeated message UUIDs, copied prefixes, and compaction context while preserving unique branches. Do not merge separate sessions solely because they share a topic. Missing roots, inaccessible hosts, and undated evidence must be stated as limitations.
+
 ## Default data-source profile
 
 For this user, the following sources are part of the default report scope and do not need to be restated for every report request:
 
 - **Local Codex history:** all matching local Codex sessions in the requested date range, including sessions routed through CC-Switch providers such as DeepSeek or Kimi. These are normally stored in the same `~/.codex/sessions/**/*.jsonl` tree; identify the provider from session turn metadata rather than assuming a separate transcript directory.
+- **Claude Code history:** date-matching local and remote Claude Code project transcripts are included by default, including implementation, research, debugging, documentation, and review work. Apply the collection and attribution rules above.
 - **Local Cursor history:** matching Cursor agent transcripts under `~/.cursor/projects/**/agent-transcripts/`, including the semantic-map service work performed from memory-module worktrees. Read user requests and outcome-bearing assistant text; ignore terminal/tool chatter unless it is the only evidence of a material result.
 - **CC-Switch metadata:** inspect `~/.cc-switch/logs/` read-only only to confirm provider routing and time coverage. Treat these logs as routing metadata, not as independent work evidence; do not expose keys, request payloads, or credentials.
 - **Remote SSH work context:** the SSH-accessible project directories, logs, commits, task notes, and Codex/session records related to the user's ongoing work. Inspect read-only and select only material relevant to the report period and project themes.
 - **Remote Cursor history:** on every concrete SSH host from the selected config, inspect the server-side Cursor agent-transcript roots for semantic-map service work. Search terms include `语义地图`, `语义建图`, `semantic map`, `semantic_mapping`, `memory_module`, `hydra_custom`, `mapdb`, and `建图服务`; add project-specific terms with `--semantic-keyword` when needed.
 - **Feishu semantic-map and annotation context:** the user's relevant Feishu group conversations, documents, Wiki pages, and linked project materials concerning semantic mapping, annotation, dataset quality, and related delivery work. The standing context includes `语义地图建图专项测试`, `语义建图小组`, `语义地图-目标检测-图片标注任务`, the daily-report Wiki, and the semantic-map operating guide; follow related links and conversation history when accessible.
 
-Use this default source profile automatically. Do not ask the user to repeat these sources. The user can narrow or override it with instructions such as “只看本地会话” or “不读取飞书”。 If a default source is unavailable, partially accessible, or contains only requests without completion evidence, state that limitation and do not fill the gap by inference. Merge duplicate reports or mirrored session tails across local Cursor, remote Cursor, Codex, and Feishu sources while retaining unique implementation evidence.
+Use this default source profile automatically. Do not ask the user to repeat these sources. The user can narrow or override it with instructions such as “只看本地会话” or “不读取飞书”。 If a default source is unavailable, partially accessible, or contains only requests without completion evidence, state that limitation and do not fill the gap by inference. Merge duplicate reports or mirrored session tails across local Cursor, remote Cursor, Codex, Claude Code, and Feishu sources while retaining unique implementation evidence.
 
 Do not search unrelated chats, other people's private conversations, or unrelated server directories. Other linked sources are included only when the user names them or provides a link and the available connector/authentication can access them.
 
@@ -61,9 +75,9 @@ When a report includes Cursor records, identify the source (`Cursor local` or th
 
 ## Identify evidence sources
 
-For each reported work item, retain its actual evidence source: `Codex·本地`, `Codex·<IP 或主机>`, `Cursor·本地`, `Cursor·<IP 或主机>`, or `飞书·<群聊或文档>`. A source label is an evidence annotation, not a replacement for the original detailed work narrative. Include the applicable source beside each independent item or workload-bearing subitem, and retain session IDs and transcript paths in the private ledger or source note.
+For each reported work item, retain its actual evidence source: `Codex·本地`, `Codex·<IP 或主机>`, `Cursor·本地`, `Cursor·<IP 或主机>`, `Claude Code·本地`, `Claude Code·<IP 或主机>`, or `飞书·<群聊或文档>`. A source label is an evidence annotation, not a replacement for the original detailed work narrative. Include the applicable source beside each independent item or workload-bearing subitem, and retain session IDs and transcript paths in the private ledger or source note.
 
-For AI-assisted work, append the verified model to the tool/location label in the report body, for example `来源：Codex·本地（DeepSeek V4 Flash / deepseek-v4-flash）；目标：10.136.29.157`. Codex/Cursor identifies the client, not the model provider. Do not collapse DeepSeek, Kimi, or other verified models into a bare `Codex·本地` label or mention them only in the final source note. Use the recorded model identifier when no reliable display name is available; if model metadata is unavailable, write `模型未核实` rather than infer GPT from the client name.
+For AI-assisted work, append the verified model to the tool/location label in the report body, for example `来源：Codex·本地（DeepSeek V4 Flash / deepseek-v4-flash）；目标：10.136.29.157`. Codex/Cursor/Claude Code identifies the client, not the model provider. Do not collapse DeepSeek, Kimi, or other verified models into a bare `Codex·本地` label or mention them only in the final source note. Use the recorded model identifier when no reliable display name is available; if model metadata is unavailable, write `模型未核实` rather than infer GPT from the client name.
 
 Attribute the model at the work-item/turn level: associate the implementation and outcome with the applicable turn metadata, not every model ever observed in the session. For mixed-model themes, label each workload-bearing subitem separately; when several models actually contributed to one item, retain their verified contributions without counting the work twice. Keep implementation, independent review, and later deployment/verification attribution distinct. Session-wide model lists and CC-Switch routing logs are discovery aids, not proof that a model completed every task in that session. Inspect the original transcript when the collector digest does not establish this mapping.
 
