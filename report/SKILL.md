@@ -7,6 +7,14 @@ description: Summarize work completed during a recent date range by reading matc
 
 Build an evidence-based work report from the user's Codex, Cursor, and Claude Code session history. Keep all discovery read-only.
 
+## Apply user feedback and destination format
+
+For this user's reports, use concise academic project language: clear research objects, methods, and verified results, without obscure vocabulary, internal jargon, colloquial titles, or defensive qualifications. Read [references/report-style.md](references/report-style.md) for the preferred format, examples, and revision checks.
+
+When updating an existing report, inspect the preceding completed report in the destination first. Inherit its date container, heading levels, numbering, bold emphasis, paragraph/list structure, and placement of images and open issues. Explicit user corrections take precedence over the template and generic defaults. Keep accepted exclusions, section order, emphasis, and length constraints through later revisions.
+
+The user requests timely skill updates during report iteration. After each batch of corrections, update the reusable report guidance in the same turn, compare the revision with both the prior draft and reference format, and verify the written result. Preserve task-specific facts and decisions in the working evidence ledger rather than turning them into permanent rules. Synchronize relevant skill edits to `https://github.com/qlsinori/daily-skills` under the user's standing Git instructions; do not describe an unpushed change as synchronized.
+
 ## Resolve the reporting period
 
 - Use explicit start and end dates when provided.
@@ -47,7 +55,7 @@ Use each record's explicit `timestamp` converted to the reporting timezone. File
 
 Retain `sessionId`, transcript path, `cwd`, message timestamps, and assistant `message.model` per outcome. A recorded model identifier is not proof of the underlying provider when a proxy rewrites models; disclose unverified routing. Do not infer Claude models merely from Claude Code. The collector retains every dated assistant text, since streaming records can have no final stop marker; distinguish plans/progress from completed results by reading the context. JSON `messages` includes progress and per-message models; the Markdown digest includes progress as well as final outcomes.
 
-Label each contribution `Claude Code·本地（<recorded model>）` or `Claude Code·<host>（<recorded model>）`, separate from its deployment target. Deduplicate mirrored session IDs, repeated message UUIDs, copied prefixes, and compaction context while preserving unique branches. Do not merge separate sessions solely because they share a topic. Missing roots, inaccessible hosts, and undated evidence must be stated as limitations.
+Label each contribution `Claude Code·本地（<recorded model>）` or `Claude Code·<host>（<recorded model>）`, separate from its deployment target. Deduplicate mirrored session IDs, repeated message UUIDs, copied prefixes, and compaction context while preserving unique branches. Do not merge separate sessions solely because they share a topic. Record missing roots, inaccessible hosts, and undated evidence as limitations in the ledger and surface any limitation that materially affects a reported conclusion.
 
 ## Default data-source profile
 
@@ -69,15 +77,15 @@ Inspect every included session. Use `--session-id <id>` to produce a focused ext
 
 When the user mentions DeepSeek, Kimi, CC-Switch, or another alternate model, search both Codex session metadata and the local CC-Switch logs. Merge alternate-model transcripts with their Codex session by session ID and timestamp; never count a CC-Switch request log as a separate session or as completion evidence.
 
-Treat the current conversation as one of the sessions, not as the sole source. Report the number of source sessions and exact date range. Merge duplicated transcript history from resumed or forked conversations while preserving each branch's unique tail. Retain separate sessions that merely cover the same project.
+Treat the current conversation as one of the sessions, not as the sole source. Record the number of source sessions and exact date range in the private ledger; display them when the report format calls for them. Merge duplicated transcript history from resumed or forked conversations while preserving each branch's unique tail. Retain separate sessions that merely cover the same project.
 
 When a report includes Cursor records, identify the source (`Cursor local` or the SSH host), the transcript path, and the project/worktree when available. Treat Cursor compaction summaries as historical evidence from the same root task, merge them with the root transcript when their copied prefix matches, and do not count a compaction segment as an independent work item.
 
 ## Identify evidence sources
 
-For each reported work item, retain its actual evidence source: `Codex·本地`, `Codex·<IP 或主机>`, `Cursor·本地`, `Cursor·<IP 或主机>`, `Claude Code·本地`, `Claude Code·<IP 或主机>`, or `飞书·<群聊或文档>`. A source label is an evidence annotation, not a replacement for the original detailed work narrative. Include the applicable source beside each independent item or workload-bearing subitem, and retain session IDs and transcript paths in the private ledger or source note.
+For each reported work item, retain its actual evidence source: `Codex·本地`, `Codex·<IP 或主机>`, `Cursor·本地`, `Cursor·<IP 或主机>`, `Claude Code·本地`, `Claude Code·<IP 或主机>`, or `飞书·<群聊或文档>`. A source label is an evidence annotation, not a replacement for the original detailed work narrative. In a standalone evidence report, include the applicable source beside each independent item or workload-bearing subitem. In an existing formal weekly report whose requested reference format has no source paragraphs, retain the complete item-level tool/location/model mapping in the private ledger instead of adding repeated source paragraphs. Explicit requests for visible attribution override this presentation choice. Retain session IDs and transcript paths in the private ledger or source note.
 
-For AI-assisted work, append the verified model to the tool/location label in the report body, for example `来源：Codex·本地（DeepSeek V4 Flash / deepseek-v4-flash）；目标：10.136.29.157`. Codex/Cursor/Claude Code identifies the client, not the model provider. Do not collapse DeepSeek, Kimi, or other verified models into a bare `Codex·本地` label or mention them only in the final source note. Use the recorded model identifier when no reliable display name is available; if model metadata is unavailable, write `模型未核实` rather than infer GPT from the client name.
+For AI-assisted work, append the verified model to each displayed tool/location label (or its private ledger entry in template-matching mode), for example `来源：Codex·本地（DeepSeek V4 Flash / deepseek-v4-flash）；目标：10.136.29.157`. Codex/Cursor/Claude Code identifies the client, not the model provider. Do not collapse DeepSeek, Kimi, or other verified models into a bare `Codex·本地` label or mention them only in the final source note. Use the recorded model identifier when no reliable display name is available; if model metadata is unavailable, write `模型未核实` rather than infer GPT from the client name.
 
 Attribute the model at the work-item/turn level: associate the implementation and outcome with the applicable turn metadata, not every model ever observed in the session. For mixed-model themes, label each workload-bearing subitem separately; when several models actually contributed to one item, retain their verified contributions without counting the work twice. Keep implementation, independent review, and later deployment/verification attribution distinct. Session-wide model lists and CC-Switch routing logs are discovery aids, not proof that a model completed every task in that session. Inspect the original transcript when the collector digest does not establish this mapping.
 
@@ -96,7 +104,7 @@ Before drafting, build a private coverage ledger with one row per unique session
 - Include small completed items under the relevant parent theme with `已修复：`, `已处理：`, or `已补齐：` lists. Do not let thematic compression hide distinct completed problems.
 - Record a specific exclusion reason for every non-trivial session that does not produce a report item, such as greeting only, request without evidence, duplicate transcript, unrelated personal support, or inaccessible source.
 - Do not finalize the report while any non-trivial session has no disposition. Reconcile the ledger against the report and source note before drafting.
-- Before finalizing, reconcile every included work item's verified model with its body-level source label. A source note saying “含 DeepSeek/Kimi” does not satisfy item-level attribution. When correcting an earlier report, update the affected item labels and ledger while preserving the detailed work narrative, status, and unrelated themes; do not reassign a whole theme merely because one follow-up used a different model.
+- Before finalizing, reconcile every included work item's verified model with its source label in the body or, in template-matching mode, the private ledger. A source note saying “含 DeepSeek/Kimi” does not satisfy item-level attribution. When correcting an earlier report, update the affected item labels and ledger while preserving the detailed work narrative, status, and unrelated themes; do not reassign a whole theme merely because one follow-up used a different model.
 
 The coverage ledger is an internal audit artifact; do not paste it into the report unless the user asks for it.
 
@@ -113,7 +121,7 @@ Include concise coordination work when Feishu or project records show that the u
 
 For Feishu chat attribution, count work toward the user only when the records identify the user as the speaker, initiator, assignee, or explicit follow-up owner. Do not count messages written by other participants merely because they concern the user's project, and do not infer ownership from group membership, being mentioned, or being present in a meeting. If ownership is unclear, list it as team context or exclude it from the user's work summary.
 
-For this account, verify the Feishu user identity before attributing chat work; the current identity is `Flow`. Do not attribute messages from `Catalina` or other participants to Flow. When summarizing a Feishu daily-report document, treat it as a mixed project log unless each item can be matched to Flow's own messages or explicit follow-up. In the final report, put a standalone bold `飞书工作总结` paragraph before the per-chat detail.
+For this account, verify the Feishu user identity before attributing chat work; the current identity is `Flow`. Do not attribute messages from `Catalina` or other participants to Flow. When summarizing a Feishu daily-report document, treat it as a mixed project log unless each item can be matched to Flow's own messages or explicit follow-up. For standalone evidence summaries, a separate `飞书工作总结` may precede per-chat detail. Do not add it to an existing weekly-report template that has no such section.
 
 Write the report in an impersonal, action-first project voice. Do not use any first-person pronoun. Start with the work object or an action verb, for example “完成……”“修复……”“验证……”“推进……”. Do not refer to the user as “Flow” in the main report. Keep third-person attribution only in the source note or when distinguishing another participant's work.
 
@@ -123,22 +131,22 @@ Prefer the latest confirmed state when the same feature was revised repeatedly, 
 
 Do not use an earlier generated work report as independent completion evidence. Trace its claims back to the original user-reported work or implementation outcome in the source sessions.
 
-Do not expose credentials, tokens, cookies, private keys, or irrelevant personal information. Do not perform writes to project repositories, services, or business data while producing a report.
+Do not expose credentials, tokens, cookies, private keys, or irrelevant personal information. History discovery remains read-only. Do not modify project code or services to produce a report. When the user authorizes writing the report to a document, use the applicable document skill to update only the requested range and verify it afterward; skill maintenance follows the standing synchronization rule above.
 
 ## Write the report
 
-Read [references/report-style.md](references/report-style.md) before drafting. Unless the user requests another format, produce Chinese copy that is ready to paste into a status report. Optimize first for complete coverage, then for readability; do not apply a low item cap when many independent fixes were completed.
+Read [references/report-style.md](references/report-style.md) before drafting. Unless the user requests another format, produce Chinese copy that is ready to paste into a status report. Maintain complete evidence coverage in the private ledger, but select and group the deliverable according to the user's requested scope, emphasis, and length. Do not restore explicitly excluded topics in later revisions.
 
-For every main item, cover these four points in cohesive prose:
+For each main item, consider these four questions as drafting checks; do not expand them into mandatory sections:
 
 1. What was done.
 2. Why it matters.
 3. What made it difficult.
 4. How it was handled and what result was verified.
 
-Use this fixed reasoning order when drafting each item: **why the work was needed → why it mattered → why it took time or was difficult → how it was handled → what changed after the work**. Lead with the project value and the verified result; do not lead with a release number, commit hash, raw test count, or a string of implementation telemetry. Keep those details only when they are needed to support the result.
+Draft around **research/problem objective → method or implementation → verified result**. Fold significance or difficulty into a short background sentence only when useful. Do not mechanically expand all four points into separate paragraphs. Avoid leading with a release number, commit hash, or raw test count.
 
-When the history contains several independent fixes or improvements under one feature, add a list after the main paragraph instead of packing them into a semicolon-separated sentence. Use `已完成：` for important workload-bearing outcomes and `已修复：` or `已补齐：` for secondary follow-up items.
+When the history contains several independent fixes or improvements under one feature, add a list after the main paragraph instead of packing them into a semicolon-separated sentence. Use `已完成：`, `已修复：`, or `已补齐：` only when they fit the reference format. When prior reports place bullets directly below the background paragraph, preserve that structure.
 
 Every list item must be one complete sentence, not a noun phrase or terse label. State the action, the object or problem, and the result or verification. The `已完成：` list is curated rather than exhaustive: keep the important workload-bearing items, typically 3–7 per theme, and move secondary fixes, UI polish, small status corrections, and routine follow-ups into the preceding paragraph. Bold the main technical object or verified outcome inside each `已完成` item.
 
@@ -157,13 +165,13 @@ Every list item must be one complete sentence, not a noun phrase or terse label.
 
 Only list work supported by the source sessions. Combine closely related fixes on one sentence when that improves readability, and do not turn every command, test case, or intermediate attempt into a separate item. Avoid generic agent narration such as “完成了相关工作”“进行了全面排查” unless the sentence states the concrete problem, action, and result.
 
-Use restrained inline bold emphasis inside the main prose to surface the key problem, the key action, and the verified result, for example: **数采预检早于定位启动** and **数采文件和地图包下载接口均验证成功**. Do not bold the whole paragraph, every technical term, or every sentence. Main work-theme names may be bold when useful. The labels `已完成：`, `已修复：`, and `已补齐：` and the text that follows them must remain plain text. When several independent technical problems are mentioned, do not leave them in a dense sentence; move them into an evidence-backed plain-text list under one of those labels.
+Use restrained inline bold emphasis inside the main prose to surface the key problem, the key action, and the verified result, for example: **数采预检早于定位启动** and **数采文件和地图包下载接口均验证成功**. Do not bold the whole paragraph, every technical term, or every sentence. Match the destination's heading emphasis; bold the complete numbered title when prior reports do so. When used, keep the labels `已完成：`, `已修复：`, and `已补齐：` plain, with selective bold emphasis inside the following list items. Group independent technical problems into a concise list matching the reference rather than forcing extra labels.
 
 Keep distinct technical themes separate, but combine small follow-up fixes under their parent feature. Distinguish facts extracted from history from reasonable plans or recommendations. Never invent test findings, failure modes, metrics, or business impact.
 
 For Feishu and other collaboration records, summarize the communication outcome in one or two sentences: what was aligned, which project decision or follow-up it enabled, and whether it remains open. Do not list routine chat messages individually.
 
-End with a short next-step section only when requested or when the reference style clearly calls for it. After the main report, add a separate Feishu section in this fixed order: first write one detailed cohesive paragraph beginning with bold `飞书工作总结：`, suitable for pasting directly into a status report; then expand the evidence in detail. Each detailed entry must lead with a work-theme title and identify the exact source chat or document in parentheses, for example `**目标检测模型误识别分析与测试（来源：《yoloworld标注训练》）**`; do not use the raw chat name as the title by itself. The summary paragraph must state the work objects, the user's coordination actions, the decisions or rules aligned, the field or testing feedback collected, and the delivery impact or remaining follow-up. It should stand alone rather than merely naming the chats. Use a few inline bold phrases for the main coordination outcomes, without bolding the whole paragraph. The detailed entries should state what each source summarized—requirement alignment, field feedback, bug triage, labeling rules, release/deployment notification, or acceptance decision—and distinguish confirmed decisions from open follow-ups. Then add a compact source note stating the date range, source types actually read, session/conversation counts where available, duplicate count, access limitations, and deliberately excluded support-only topics.
+Match the reference placement of open issues and plans: use concise `待解决：` paragraphs under the relevant themes when that is the existing style; do not add a redundant standalone next-step section. For a standalone report requesting Feishu coordination details, summarize the work object, coordination, confirmed decision, and follow-up, then identify source chats/documents. In a destination weekly report, integrate those outcomes into the applicable theme and retain provenance privately when the template calls for it. Include session counts, duplicate counts, and access limitations in the evidence ledger; show them in the deliverable only when requested or appropriate to its format.
 
 ## Invocation examples
 
