@@ -14,6 +14,7 @@
 | [`citation-crosscheck`](citation-crosscheck/) | 双盲重建参考文献信息并机械比对字段 |
 | [`research-wiki`](research-wiki/) | 论文、研究想法与证据关系的持续知识库 |
 | [`assist-code-reading`](assist-code-reading/) | 从代码入口追踪训练与推理链路，生成中文代码阅读材料 |
+| [`worldmem-experiment-latest`](worldmem-experiment-latest/) | 实验启动前核验 Agent、仿真器和记忆模块的最新源码、构建与实际运行版本 |
 | [`feishu-vln-project-summary`](feishu-vln-project-summary/) | 从飞书 Wiki 整理 VLN 项目经历和简历素材 |
 | [`frontend-design`](frontend-design/) | 前端视觉设计指导，来自 [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design)，保留原始许可 |
 | [`karpathy-guidelines`](karpathy-guidelines/) | 编写、审查和重构代码时的简洁性与验证准则 |
