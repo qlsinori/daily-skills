@@ -1,0 +1,4 @@
+interface:
+  display_name: "dlc更新"
+  short_description: "更换 DLC 作业 ID，同步更新 157 关联并核验最新仿真器与任务续跑"
+  default_prompt: "使用 $dlc-update 更新指定 DLC 的 job ID，同步核验 157 页面关联，并按要求恢复旧采集任务。"
