@@ -1,4 +1,4 @@
 interface:
   display_name: "WorldMem 实验版本核验"
-  short_description: "启动实验前核对 Agent、仿真器、记忆模块的最新源码、构建与实际运行版本"
-  default_prompt: "使用 $worldmem-experiment-latest 核验本次实验的最新 Agent、仿真器和记忆模块，处理版本差异，并保存运行时版本证据。"
+  short_description: "每次 DLC 下发输出各模块版本、是否分支最新及落后或领先提交数"
+  default_prompt: "使用 $worldmem-experiment-latest，在本次 DLC 下发前核验并输出各模块的目标分支、最新提交、拟用或实际版本、落后与领先提交数，并在下发回执中保留版本表。"
