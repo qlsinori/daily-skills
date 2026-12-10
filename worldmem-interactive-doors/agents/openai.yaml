@@ -1,0 +1,4 @@
+interface:
+  display_name: "3DGS 可交互门"
+  short_description: "从原始 3DGS 门片标定可交互门，联调正式导航并验收传感器与回放"
+  default_prompt: "使用 $worldmem-interactive-doors 将场景中的原始 3DGS 门制作成可交互门，保留预设操作并验证导航、推门和回放。"
