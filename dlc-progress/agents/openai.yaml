@@ -1,0 +1,4 @@
+interface:
+  display_name: "dlc 进度"
+  short_description: "核对两个 DLC 节点的当前、近期和排队任务，重点统计采集题数与版本"
+  default_prompt: "使用 $dlc-progress 报告 DLC1、DLC2 当前、近期和后续任务，重点核对采集题目数量及各模块版本。"
