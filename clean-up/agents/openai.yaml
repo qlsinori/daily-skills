@@ -1,4 +1,4 @@
 interface:
   display_name: "clean up"
-  short_description: "检测并释放 Deskflow 控制 Ubuntu 时卡住的键盘按键状态"
+  short_description: "处理 Ubuntu 残留按键和 Shift 输入法切换问题"
   default_prompt: "使用 $clean-up 检测并释放这台 Ubuntu 上卡住的键盘按键状态。"
