@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex 防封禁配置"
+  short_description: "检查 Codex 网络出口、DNS、系统时区及飞书分流，保留内网连接"
+  default_prompt: "使用 $codex-anti-ban 检查当前网络、时区和飞书分流，先只读诊断。"

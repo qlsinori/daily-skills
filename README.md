@@ -20,6 +20,7 @@
 | [`frontend-design`](frontend-design/) | 前端视觉设计指导，来自 [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design)，保留原始许可 |
 | [`karpathy-guidelines`](karpathy-guidelines/) | 编写、审查和重构代码时的简洁性与验证准则 |
 | [`lark-semantic-map-issue-extractor`](lark-semantic-map-issue-extractor/) | 从飞书测试群提取语义地图问题并增量更新文档 |
+| [`codex-anti-ban`](codex-anti-ban/) | Codex 防封禁配置，排查 DNS、时区和飞书分流问题 |
 | [`mac-windows-keyboard-deskflow`](mac-windows-keyboard-deskflow/) | 配置 Mac 的 Windows 风格快捷键，排查 Deskflow 跨电脑按键冲突 |
 | [`mapdb-project-development`](mapdb-project-development/) | MapDB 项目开发、数据保护、隔离测试与交付约束 |
 | [`mapdb-release-deploy`](mapdb-release-deploy/) | MapDB 版本发布、GitLab 标记、流水线和部署验证 |
