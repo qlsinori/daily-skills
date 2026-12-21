@@ -15,6 +15,13 @@ When updating an existing report, inspect the preceding completed report in the 
 
 The user requests timely skill updates during report iteration. After each batch of corrections, update the reusable report guidance in the same turn, compare the revision with both the prior draft and reference format, and verify the written result. Preserve task-specific facts and decisions in the working evidence ledger rather than turning them into permanent rules. Synchronize relevant skill edits to `https://github.com/qlsinori/daily-skills` under the user's standing Git instructions; do not describe an unpushed change as synchronized.
 
+## Weekly report requirements for this account
+
+- For the scheduled Beijing 02:00 Feishu update, Monday closes the previous week. Collect from the previous Monday 00:00 through the trigger, including Sunday and early Monday, and update that previous row. On Tuesday through Sunday start on the current Monday. Deduplicate any overlap by experiment and outcome. Apply this convention only to the scheduled update or an explicitly requested carryover.
+- Recheck pending experiments in the prior report against completed summaries, per-request data and acceptance evidence up to the cutoff, including late results. Replace stale intermediate figures in the originating row. Keep distinct runs and invalidated batches separate. A completed run is not evidence of correct answers or valid trajectories.
+- For leadership reports, lead each topic with its verified result. Follow with the method and only the comparisons or limitations needed to interpret it. Remove the operational chronology. More detail means stronger quantitative evidence.
+- Actively illustrate key findings. Use inspected source images or plot verified data with units and comparable baselines. Place each figure beside its topic with the reference report’s native caption style. Verify figures and captions after writing. Never fabricate an illustration of an experimental outcome.
+
 ## Resolve the reporting period
 
 - Use explicit start and end dates when provided.
@@ -148,7 +155,7 @@ Draft around **work item → progress/status and key result → method and suppo
 
 When the history contains several independent fixes or improvements under one feature, add a list after the main paragraph instead of packing them into a semicolon-separated sentence. Use `已完成：`, `已修复：`, or `已补齐：` only when they fit the reference format. When prior reports place bullets directly below the background paragraph, preserve that structure.
 
-Every list item must be one complete sentence, not a noun phrase or terse label. State the action, the object or problem, and the result or verification. The `已完成：` list is curated rather than exhaustive: keep the important workload-bearing items, typically 3–7 per theme, and move secondary fixes, UI polish, small status corrections, and routine follow-ups into the preceding paragraph. Bold the main technical object or verified outcome inside each `已完成` item.
+Every list item must be one complete sentence, not a noun phrase or terse label. State the action, the object or problem, and the result or verification. The `已完成：` list is curated rather than exhaustive: keep the important workload-bearing items, omit routine fixes and status updates from leadership reports. Bold the main technical object or verified outcome inside each `已完成` item.
 
 ```markdown
 已完成：
