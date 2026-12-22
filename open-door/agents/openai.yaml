@@ -1,0 +1,4 @@
+interface:
+  display_name: "开门"
+  short_description: "仅在明确要求时，对已绑定的门禁 1 执行一次普通开门"
+  default_prompt: "使用 $open-door 现在帮我开一次默认门禁。"
