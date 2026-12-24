@@ -1,0 +1,4 @@
+interface:
+  display_name: "SKILL LEARNING"
+  short_description: "把已解决的问题提炼为可复用方法，并按需写入飞书当周工作记录"
+  default_prompt: "用 $skill-learning 把这次问题的原因、修复和验证写进指定飞书周报，提炼下次可复用的方法。"
